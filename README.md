@@ -36,12 +36,12 @@ uv run jadebot         # or: uv run python -m jadebot
 
 Then open:
 
-- `http://<host>:8080/admin` — control surface
-- `http://<host>:8080/chroma` — OBS Browser Source URL
-- `http://<host>:8080/leaderboard` — witness leaderboard
+- `http://127.0.0.1:8080/admin` — control surface
+- `http://127.0.0.1:8080/chroma` — OBS Browser Source URL
+- `http://127.0.0.1:8080/leaderboard` — witness leaderboard
 
-By default the web server binds to `0.0.0.0` so any device on your LAN can
-reach these pages. Set `WEB_HOST=127.0.0.1` to restrict to this machine.
+The web server binds to `127.0.0.1` by default. For deliberate LAN access,
+set `WEB_HOST` to the local network interface address.
 
 Stop with `Ctrl-C`.
 
@@ -92,10 +92,9 @@ Combine them: `/chroma?label=Yikes&bg=000000&fg=00FFFF&size=18vh`.
   - `Z` — undo
   - `R` — reset session
 
-The web server has no built-in authentication. With the default
-`WEB_HOST=0.0.0.0`, anyone on the same LAN can reach `/admin` and bump or
-reset the counter. Run on a trusted network, or set `WEB_HOST=127.0.0.1` to
-restrict to the local machine only.
+The web server has no built-in authentication. If you deliberately bind
+it to a LAN interface, anyone who can reach the web server can change the
+counter and download the witness export.
 
 ---
 
@@ -127,7 +126,7 @@ directory).
 | `BROADCASTER_LOGIN`    | no       | `jade_infinite`      | Channel to join |
 | `BROADCASTER_USER_ID`  | yes      | —                    | Numeric Twitch user ID |
 | `BOT_USER_ID`          | yes      | —                    | Numeric Twitch user ID |
-| `WEB_HOST`             | no       | `0.0.0.0`            | Bind address (set to `127.0.0.1` for loopback only) |
+| `WEB_HOST`             | no       | `127.0.0.1`          | Web server bind address |
 | `WEB_PORT`             | no       | `8080`               | Bind port |
 | `DB_PATH`              | no       | `logs/chat.db`       | SQLite file (WAL) |
 | `PRESENCE_WINDOW_SEC`  | no       | `600`                | Fallback presence window when Helix is unavailable |
@@ -189,6 +188,7 @@ The script honours these env vars:
 | `IMAGE`    | `jadebot:latest` | Tag to build/run                             |
 | `ENV_FILE` | `.env`           | Passed to the container via `--env-file`     |
 | `PORT`     | `8080`           | Host port mapped to container `8080`         |
+| `HOST_BIND` | `127.0.0.1`     | Address on the host used for port publishing |
 | `LOGS_DIR` | `$PWD/logs`      | Bind-mounted at `/app/logs` for the SQLite DB |
 | `NAME`     | `jadebot`        | Container name                               |
 
@@ -199,13 +199,14 @@ docker build -t jadebot:latest .
 docker run --rm -it \
     --env-file .env \
     -e WEB_HOST=0.0.0.0 -e WEB_PORT=8080 \
-    -p 8080:8080 \
+    -p 127.0.0.1:8080:8080 \
     -v "$PWD/logs:/app/logs" \
     jadebot:latest
 ```
 
 `WEB_HOST` is forced to `0.0.0.0` inside the container so the port mapping
-works; the host-side bind is controlled by the `-p` flag. The `logs` volume
+works. The `-p` flag controls host-side access and binds to loopback in
+the example. The `logs` volume
 keeps the SQLite database (and its WAL/SHM sidecar files) across container
 restarts.
 
