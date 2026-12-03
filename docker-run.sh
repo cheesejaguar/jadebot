@@ -7,6 +7,7 @@ set -euo pipefail
 IMAGE="${IMAGE:-jadebot:latest}"
 ENV_FILE="${ENV_FILE:-.env}"
 PORT="${PORT:-8080}"
+HOST_BIND="${HOST_BIND:-127.0.0.1}"
 LOGS_DIR="${LOGS_DIR:-$PWD/logs}"
 NAME="${NAME:-jadebot}"
 
@@ -26,6 +27,6 @@ exec docker run --rm -it \
     --env-file "$ENV_FILE" \
     -e WEB_HOST=0.0.0.0 \
     -e WEB_PORT=8080 \
-    -p "$PORT:8080" \
+    -p "$HOST_BIND:$PORT:8080" \
     -v "$LOGS_DIR:/app/logs" \
     "$IMAGE"
